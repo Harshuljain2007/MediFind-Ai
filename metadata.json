@@ -1,0 +1,6 @@
+{
+  "name": "MediFind AI",
+  "description": "Smart Generic Medicine Availability Locator connecting patients with verified local pharmacies via composition-based search, OpenStreetMap discovery, and Gemini AI guidance.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

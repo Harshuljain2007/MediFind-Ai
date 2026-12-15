@@ -1,11 +1,63 @@
-<div align="center">
+# MediFind AI — Smart Generic Medicine Availability Locator
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+MediFind AI is a centralized healthcare discovery platform connecting patients searching for generic medicines with participating pharmacies that maintain real-time stock and pricing information.
 
-  <h1>Built with AI Studio</h2>
+## Architecture Overview
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+This repository provides **both**:
+1. **Standalone Python Flask + SQLAlchemy + MySQL 8.0 Backend (`/backend`)** — The full target academic production stack with normalized 12-table MySQL schema (`backend/schema.sql`), SQLAlchemy ORM (`backend/models.py`), JWT + Werkzeug authentication (`backend/routes/auth.py`), normalized active-ingredient composition matching (`backend/services/composition_matcher.py`), and Gemini AI assistant (`backend/services/gemini_service.py`).
+2. **Live Preview Full-Stack Runtime (`/server.ts` + `/server/*`)** — Because the Google AI Studio sandbox container does not include a running MySQL server or `pip`, an Express + `node:sqlite` server mirrors the exact REST API contract on port `3000` so the interactive frontend, database persistence, authentication, OpenStreetMap discovery, CSV import/export, and Gemini AI assistant work live out of the box.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Key Capabilities
 
-</div>
+- **Customer Discovery**: Search by generic name, brand reference, or normalized active pharmaceutical ingredient (API); filter by dosage form, strength, price range, and city/area/PIN; compare listed prices and stock freshness timestamps (`> 72h` flagged as *"Availability not recently confirmed"*).
+- **Interactive Maps (Leaflet + OpenStreetMap)**: Permission-gated browser geolocation with manual city/area/PIN search fallback, radius filtering, distance calculation, and OpenStreetMap directions links.
+- **Pharmacy Management Dashboard**: Add/edit medicines, update quantities (negative quantities blocked), mark unavailable, configure low-stock thresholds, receive low-stock notifications, import/export CSV inventory, and view anonymized search trends.
+- **Administrator Governance Console**: First-run administrator claim or `ADMIN_PASSCODE` login, pharmacy license verification (approve/reject/suspend), user suspension, master medicine catalog & category management, database-backed analytics charts, and audit logs.
+- **Gemini AI Assistant**: Powered by `gemini-4-hydrogen` via server-side API endpoints with strict medical safety guardrails (never diagnoses, prescribes, or recommends medication changes).
+
+## Quick Start
+
+### 1. Live Full-Stack Preview (Node.js + Express + Vite)
+
+```bash
+npm install
+cp .env.example .env
+# Set GEMINI_API_KEY in .env
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### 2. Python Flask + MySQL Backend (`/backend`)
+
+1. Install MySQL 8.0 and run the schema script:
+   ```bash
+   mysql -u root -p < backend/schema.sql
+   ```
+2. Create a Python virtual environment and install dependencies:
+   ```bash
+   cd backend
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. Configure environment variables:
+   ```bash
+   export MYSQL_URI="mysql+pymysql://medifind_user:your_password@localhost:3306/medifind_ai"
+   export JWT_SECRET="replace-with-a-32-byte-random-secret"
+   export GEMINI_API_KEY="your-gemini-api-key"
+   export ADMIN_PASSCODE="your-admin-passcode"
+   ```
+4. Initialize migrations and run Flask:
+   ```bash
+   flask --app app db init
+   flask --app app db migrate -m "Initial MediFind AI schema"
+   flask --app app db upgrade
+   python app.py
+   ```
+   The Flask API listens on `http://localhost:5000`. Configure Vite proxy or `CORS_ORIGINS=http://localhost:3000` when connecting the React frontend directly to Flask.
+
+## Demonstration Data Notice
+
+All seeded medicines (15 generic entries) and pharmacies (5 outlets in Bengaluru) are clearly labeled `DEMO` and exist solely for academic demonstration. Never treat demonstration stock records as real-world availability.
