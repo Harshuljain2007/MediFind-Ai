@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Bell, Download, Edit3, Plus, Search, Trash2, Upload, X } from 'lucide-react';
-import { apiFetch, availabilityLabel, formatCurrency, formatTimestamp, getAuthToken } from '../lib/api';
+import { apiFetch, availabilityLabel, buildApiUrl, formatCurrency, formatTimestamp, getAuthToken } from '../lib/api';
 import type { InventoryItem, Medicine, Pharmacy, User } from '../types';
 import { AnalyticsBarChart } from './AnalyticsBarChart';
+import pharmacyCounterImg from '../assets/images/pharmacy_counter_care_1797306319540.jpg';
 
 interface PharmacyDashboardProps {
   user: User | null;
@@ -139,7 +140,7 @@ export function PharmacyDashboard({ user, onRequireAuth }: PharmacyDashboardProp
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden grid md:grid-cols-12">
           <div className="md:col-span-5 bg-slate-100">
             <img
-              src="/src/assets/images/pharmacy_counter_care_1797306319540.jpg"
+              src={pharmacyCounterImg}
               alt="Licensed pharmacist updating pharmacy inventory on a tablet"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover min-h-[240px]"
@@ -363,7 +364,7 @@ export function PharmacyDashboard({ user, onRequireAuth }: PharmacyDashboardProp
 
   const handleExportCsv = async () => {
     const token = getAuthToken();
-    const res = await fetch('/api/inventory/export-csv', {
+    const res = await fetch(buildApiUrl('/api/inventory/export-csv'), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) return;

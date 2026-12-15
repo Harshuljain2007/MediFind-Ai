@@ -1,5 +1,6 @@
 // Authentication token is held strictly in JS memory (never localStorage/sessionStorage)
 let authToken: string | null = null;
+let customApiBase: string = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export function setAuthToken(token: string | null): void {
   authToken = token;
@@ -7,6 +8,20 @@ export function setAuthToken(token: string | null): void {
 
 export function getAuthToken(): string | null {
   return authToken;
+}
+
+export function setApiBaseUrl(url: string): void {
+  customApiBase = url.trim().replace(/\/+$/, '');
+}
+
+export function getApiBaseUrl(): string {
+  return customApiBase;
+}
+
+export function buildApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  if (!customApiBase) return path;
+  return `${customApiBase}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -18,7 +33,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${authToken}`);
   }
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(buildApiUrl(url), { ...options, headers });
   const contentType = res.headers.get('content-type') || '';
 
   if (!res.ok) {
@@ -32,6 +47,10 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   if (contentType.includes('text/csv')) {
     return (await res.text()) as unknown as T;
+  }
+
+  if (!contentType.includes('application/json')) {
+    throw new Error('Backend API server is not connected at this URL.');
   }
 
   return (await res.json()) as T;

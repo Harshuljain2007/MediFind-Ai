@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { setAuthToken } from './lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { apiFetch, getApiBaseUrl, setApiBaseUrl, setAuthToken } from './lib/api';
 import type { AppView, User } from './types';
 import { Navbar } from './components/Navbar';
 import { AuthModal } from './components/AuthModal';
@@ -19,6 +19,26 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | 'admin'>('login');
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [apiDisconnected, setApiDisconnected] = useState(false);
+  const [apiInput, setApiInput] = useState(getApiBaseUrl());
+
+  useEffect(() => {
+    apiFetch<{ status: string }>('/api/health')
+      .then(() => setApiDisconnected(false))
+      .catch(() => setApiDisconnected(true));
+  }, []);
+
+  const handleConnectBackend = async (e: FormEvent) => {
+    e.preventDefault();
+    setApiBaseUrl(apiInput);
+    try {
+      await apiFetch<{ status: string }>('/api/health');
+      setApiDisconnected(false);
+      setView((prev) => ({ ...prev }));
+    } catch {
+      setApiDisconnected(true);
+    }
+  };
 
   const navigate = (next: AppView) => {
     setView(next);
@@ -56,6 +76,31 @@ export default function App() {
         onOpenAuth={() => openAuth('login')}
         onLogout={handleLogout}
       />
+
+      {apiDisconnected && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs text-amber-950">
+          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <p>
+              <strong>Backend API not connected:</strong> Static hosting (such as GitHub Pages) serves the frontend only. Connect your running Flask or Express backend URL to load live database inventory.
+            </p>
+            <form onSubmit={handleConnectBackend} className="flex items-center gap-2 shrink-0">
+              <input
+                type="url"
+                value={apiInput}
+                onChange={(e) => setApiInput(e.target.value)}
+                placeholder="https://your-api-host.example.com"
+                className="px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-md w-64 focus:outline-none focus:border-[#155EEF]"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-[#155EEF] hover:bg-[#1149C7] rounded-md whitespace-nowrap cursor-pointer"
+              >
+                Connect API
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">
         {view.page === 'home' && (

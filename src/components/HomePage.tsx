@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, MapPin, Search, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import type { AppView, Pharmacy, PlatformStats } from '../types';
+import heroPharmacyImg from '../assets/images/hero_pharmacy_interior_1797306317923.jpg';
+import compositionLabImg from '../assets/images/feature_composition_lab_1797306317877.jpg';
 
 interface HomePageProps {
   onNavigate: (view: AppView) => void;
@@ -112,7 +114,7 @@ export function HomePage({ onNavigate, onOpenAssistant }: HomePageProps) {
             <div className="h-full min-h-[280px] rounded-xl overflow-hidden border border-slate-200 bg-white">
               {!heroImgFailed ? (
                 <img
-                  src="/src/assets/images/hero_pharmacy_interior_1797306317923.jpg"
+                  src={heroPharmacyImg}
                   alt="Modern participating community pharmacy interior with organized generic medicine shelving"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
@@ -170,7 +172,7 @@ export function HomePage({ onNavigate, onOpenAssistant }: HomePageProps) {
               <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-[4/3]">
                 {!labImgFailed ? (
                   <img
-                    src="/src/assets/images/feature_composition_lab_1797306317877.jpg"
+                    src={compositionLabImg}
                     alt="Generic pharmaceutical blister packs and unbranded tablets representing composition-based matching"
                     referrerPolicy="no-referrer"
                     onError={() => setLabImgFailed(true)}

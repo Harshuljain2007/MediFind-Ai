@@ -58,6 +58,13 @@ Open `http://localhost:3000`.
    ```
    The Flask API listens on `http://localhost:5000`. Configure Vite proxy or `CORS_ORIGINS=http://localhost:3000` when connecting the React frontend directly to Flask.
 
+### 3. Deploying Frontend to GitHub Pages
+
+Do **not** set GitHub Pages to serve raw repository files from the root branch (browsers cannot run `/src/main.tsx` directly). Instead:
+1. Push this repository (including `.github/workflows/deploy.yml`) to GitHub.
+2. Open **Repository Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+3. Optional: Under **Settings → Secrets and variables → Actions → Variables**, set `VITE_API_BASE_URL` to your hosted Flask/Express backend URL (e.g. `https://your-medifind-api.onrender.com`) and include your GitHub Pages origin in `CORS_ORIGINS` on the backend.
+
 ## Demonstration Data Notice
 
 All seeded medicines (15 generic entries) and pharmacies (5 outlets in Bengaluru) are clearly labeled `DEMO` and exist solely for academic demonstration. Never treat demonstration stock records as real-world availability.
